@@ -1,4 +1,4 @@
-# Consensus — Argument Navigator
+# Sigma — Argument Navigator
 
 A minimalist, focused interface for navigating complex logical chains and debate trees.
 
@@ -6,22 +6,31 @@ A minimalist, focused interface for navigating complex logical chains and debate
 
 The core objective is to visualize complex logical chains without overwhelming the user. Unlike traditional "infinite scroll" feeds, this interface enforces focus on a **single atomic argument** while maintaining awareness of its immediate context (parent premise and child counter-arguments).
 
-## The Logic Reel
+## Views
 
-The primary interface is a **Vertical 3D Carousel** that mimics the tactile feeling of an iOS date picker or combination lock.
+### The Logic Reel (Default)
 
-### Visual States
+A **Vertical 3D Carousel** that mimics the tactile feeling of an iOS date picker or combination lock.
 
 - **Focus Node (Center)**: Current argument at 100% opacity, large typography
 - **Context Node (Top)**: Parent argument at 40% opacity, scaled down, tilted on Z-axis
 - **Preview Node (Bottom)**: Highest-ranked counter-argument, faded and scaled
 
-### Navigation
+### Graph View
 
-| Axis | Action | Behavior |
-|------|--------|----------|
-| **Y (Vertical)** | ↑↓ or Scroll | Navigate depth — move between parent/child arguments |
-| **X (Horizontal)** | ←→ or Swipe | Navigate breadth — cycle through sibling counter-arguments |
+A **DAG (Directed Acyclic Graph)** visualization showing the entire argument tree structure. Click any node to focus it; double-click to switch back to Reel view centered on that argument.
+
+## Navigation
+
+| Input | Reel View | Graph View |
+|-------|-----------|------------|
+| **Scroll Wheel** | Navigate depth (up/down) | Zoom in/out |
+| **↑↓ / WASD / HJKL** | Navigate depth | — |
+| **←→** | Cycle siblings | — |
+| **G** | Switch to Graph | Switch to Reel |
+| **Esc** | — | Switch to Reel |
+| **Click node** | — | Focus that argument |
+| **Double-click** | — | Focus & switch to Reel |
 
 ## Architecture
 
@@ -30,12 +39,14 @@ src/
 ├── types/           # Pure TypeScript types (no behavior)
 │   ├── argument.ts  # Argument, Citation, VoteBreakdown
 │   ├── navigation.ts# NavigationPosition, TransitionState
-│   └── ui.ts        # ModalType, Toast, NodeVisuals
+│   ├── ui.ts        # ModalType, Toast, ViewMode
+│   └── graph.ts     # GraphNode, GraphEdge, GraphLayout
 │
 ├── lib/             # Pure utility functions
 │   ├── argument-utils.ts   # Score calculation, sorting, formatting
 │   ├── navigation-utils.ts # Position calculations
-│   └── visual-utils.ts     # CSS transform calculations
+│   ├── visual-utils.ts     # CSS transform calculations
+│   └── graph-utils.ts      # DAG layout algorithms
 │
 ├── data/            # Data layer
 │   ├── mock-arguments.ts   # Sample debate tree
@@ -43,30 +54,33 @@ src/
 │
 ├── store/           # Zustand state management
 │   ├── navigation-store.ts # Tree position, history
-│   └── ui-store.ts         # Modals, toasts, keyboard state
+│   └── ui-store.ts         # Modals, toasts, view state
 │
 ├── hooks/           # React hooks
 │   ├── use-keyboard-navigation.ts
+│   ├── use-wheel-navigation.ts
 │   ├── use-swipe-navigation.ts
 │   ├── use-chevron-state.ts
 │   └── use-initial-load.ts
 │
 └── components/
     ├── reel/        # 3D Carousel
-    │   ├── LogicReel.tsx    # Main container with perspective
-    │   ├── ReelSlot.tsx     # Positioned slot (context/focus/preview)
-    │   └── ArgumentCard.tsx # Styled argument display
+    │   ├── LogicReel.tsx
+    │   ├── ReelSlot.tsx
+    │   └── ArgumentCard.tsx
+    │
+    ├── graph/       # DAG Visualization
+    │   ├── GraphView.tsx
+    │   └── ArgumentNode.tsx
     │
     ├── hud/         # Heads-Up Display overlays
-    │   ├── VotePill.tsx         # Score with expandable breakdown
-    │   ├── ActionBar.tsx        # Merge, cite, reply actions
+    │   ├── ViewToggle.tsx
+    │   ├── VotePill.tsx
+    │   ├── ActionBar.tsx
     │   ├── NavigationChevrons.tsx
-    │   ├── VerticalNavHints.tsx
-    │   ├── BreadcrumbTrail.tsx
-    │   ├── ToastContainer.tsx
     │   └── KeyboardShortcutsHelp.tsx
     │
-    └── common/      # Shared UI
+    └── common/
         ├── LoadingSpinner.tsx
         └── LoadingScreen.tsx
 ```
@@ -90,17 +104,8 @@ src/
 - **Vite** — Fast build tool
 - **Zustand** — Lightweight state management
 - **Framer Motion** — Smooth 3D animations and gestures
+- **React Flow** — Graph visualization
 - **TailwindCSS** — Utility-first styling
-
-## Keyboard Shortcuts
-
-| Key | Action |
-|-----|--------|
-| `↑` `W` `K` | Go to parent argument |
-| `↓` `S` `J` | Go to counter-argument |
-| `←` `A` `H` | Previous sibling |
-| `→` `D` `L` | Next sibling |
-| `?` | Toggle help |
 
 ## Getting Started
 
@@ -116,46 +121,3 @@ npm run dev
 | 🟡 Gold/Amber | Community Accepted / Official |
 | ⚪ Gray | Contested / Under Debate |
 | 🔴 Red | Flagged (Fallacy/Spam) |
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```

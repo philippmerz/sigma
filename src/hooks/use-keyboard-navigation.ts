@@ -26,6 +26,8 @@ const KEY_DIRECTION_MAP: Record<string, NavigationDirection> = {
 export const useKeyboardNavigation = () => {
   const navigate = useNavigationStore(s => s.navigate);
   const keyboardEnabled = useUIStore(s => s.keyboardEnabled);
+  const toggleView = useUIStore(s => s.toggleView);
+  const activeView = useUIStore(s => s.activeView);
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (!keyboardEnabled) return;
@@ -38,13 +40,30 @@ export const useKeyboardNavigation = () => {
       return;
     }
 
+    // Toggle view with 'G' key
+    if (event.key === 'g' || event.key === 'G') {
+      event.preventDefault();
+      toggleView();
+      return;
+    }
+
+    // Escape key returns to reel view from graph
+    if (event.key === 'Escape' && activeView === 'graph') {
+      event.preventDefault();
+      toggleView();
+      return;
+    }
+
+    // Navigation only works in reel view
+    if (activeView !== 'reel') return;
+
     const direction = KEY_DIRECTION_MAP[event.key];
     
     if (direction) {
       event.preventDefault();
       navigate(direction);
     }
-  }, [navigate, keyboardEnabled]);
+  }, [navigate, keyboardEnabled, toggleView, activeView]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);

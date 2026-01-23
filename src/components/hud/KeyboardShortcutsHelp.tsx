@@ -10,6 +10,9 @@ const SHORTCUTS = [
   { keys: ['↓', 'S', 'J'], action: 'Go to counter-argument' },
   { keys: ['←', 'A', 'H'], action: 'Previous sibling' },
   { keys: ['→', 'D', 'L'], action: 'Next sibling' },
+  { keys: ['Scroll'], action: 'Navigate up/down' },
+  { keys: ['G'], action: 'Toggle Graph/Reel view' },
+  { keys: ['Esc'], action: 'Return to Reel view' },
   { keys: ['?'], action: 'Toggle help' },
 ];
 

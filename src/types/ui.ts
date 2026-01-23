@@ -2,6 +2,9 @@
  * UI-specific types for the HUD and visual components.
  */
 
+/** Application view mode */
+export type ViewMode = 'reel' | 'graph';
+
 /** Modal types that can be displayed */
 export type ModalType = 
   | 'merge'

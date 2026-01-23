@@ -1,11 +1,14 @@
 /**
- * UI store - manages modals, toasts, and visual state.
+ * UI store - manages modals, toasts, view state, and visual state.
  */
 
 import { create } from 'zustand';
-import type { ModalType, Toast } from '@/types';
+import type { ModalType, Toast, ViewMode } from '@/types';
 
 interface UIState {
+  // View state
+  activeView: ViewMode;
+  
   // Modal state
   activeModal: ModalType;
   modalData: unknown;
@@ -18,6 +21,10 @@ interface UIState {
 }
 
 interface UIActions {
+  // View controls
+  setActiveView: (view: ViewMode) => void;
+  toggleView: () => void;
+  
   // Modal controls
   openModal: (type: ModalType, data?: unknown) => void;
   closeModal: () => void;
@@ -33,6 +40,7 @@ interface UIActions {
 type UIStore = UIState & UIActions;
 
 const initialState: UIState = {
+  activeView: 'reel',
   activeModal: 'none',
   modalData: null,
   toasts: [],
@@ -43,6 +51,15 @@ let toastCounter = 0;
 
 export const useUIStore = create<UIStore>()((set, get) => ({
   ...initialState,
+
+  setActiveView: (view: ViewMode) => {
+    set({ activeView: view });
+  },
+
+  toggleView: () => {
+    const current = get().activeView;
+    set({ activeView: current === 'reel' ? 'graph' : 'reel' });
+  },
 
   openModal: (type: ModalType, data?: unknown) => {
     set({ activeModal: type, modalData: data, keyboardEnabled: false });
@@ -76,6 +93,7 @@ export const useUIStore = create<UIStore>()((set, get) => ({
 }));
 
 /** Selector hooks */
+export const useActiveView = () => useUIStore(s => s.activeView);
 export const useActiveModal = () => useUIStore(s => s.activeModal);
 export const useModalData = () => useUIStore(s => s.modalData);
 export const useToasts = () => useUIStore(s => s.toasts);

@@ -9,3 +9,4 @@ export { VerticalNavHints } from './VerticalNavHints';
 export { BreadcrumbTrail } from './BreadcrumbTrail';
 export { ToastContainer } from './ToastContainer';
 export { KeyboardShortcutsHelp } from './KeyboardShortcutsHelp';
+export { ViewToggle } from './ViewToggle';
